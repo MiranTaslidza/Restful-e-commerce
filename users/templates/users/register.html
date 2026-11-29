@@ -1,51 +1,45 @@
-{% extends 'base.html' %} <!-- uvoizim sadržaj base.html -->
+{% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Register{% endblock title %} <!-- ovdje se menja title -->
+{% block title %}Register{% endblock %}
 
-{% load static %} <!-- uvoizim static fajle -->
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'users/css/auth.css' %}">
+{% endblock %}
 
-<!-- blok za JS static fajlova -->
-{% block scripts %}
-{% endblock scripts %}
-
-<!-- blok za sadržaj -->
 {% block content %}
+<section class="auth-card" aria-labelledby="register-title">
+    <div class="auth-card__visual auth-card__visual--register">
+        <img src="{% static 'users/img/E-commerce Login Branding.jpg' %}" alt=""
+             width="1167" height="1375">
+    </div>
 
-<section class="vh-100" style="background-color: #eee;">
-    <div class="container h-100">
-        <div class="row d-flex justify-content-center align-items-center h-100">
-            <div class="col-lg-12 col-xl-11">
-                <div class="card text-black" style="border-radius: 25px;">
-                    <div class="card-body p-md-5">
-                        <div class="row justify-content-center">
-                            <div class="col-md-10 col-lg-6 col-xl-5 order-2 order-lg-1">
+    <div class="auth-card__panel">
+        <img class="auth-card__logo" src="{% static 'users/img/Restful E-commerce Logo.png' %}"
+             alt="Restful E-commerce" width="2000" height="2000">
+        <h1 id="register-title">Create your account</h1>
+        <p class="auth-card__intro">Enter your details to get started.</p>
 
-                                <p class="text-center h1 fw-bold mb-5 mx-1 mx-md-4 mt-4">Sign up</p>
+        <form method="post" class="auth-card__form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
 
-                                <form id="register-form" class="mx-1 mx-md-4" method="POST">
-                                    {%csrf_token%}
-
-                                    {{form}}
-
-                                    
-                                
-                                </form>
-
-                            </div>
-
-                            <!-- slika web aplikacije -->
-                            <div class="col-md-10 col-lg-6 col-xl-7 d-flex align-items-center order-1 order-lg-2">
-
-                                <img src="https://mdbcdn.b-cdn.net/img/Photos/new-templates/bootstrap-registration/draw1.webp" class="img-fluid" alt="Sample image">
-
-                            </div>
-                        </div>
-                        <button type="submit" form="register-form" class="btn btn-primary btn-lg mt-5 d-block mx-auto">Register</button>
+            <div class="auth-card__fields">
+                {% for field in form %}
+                    <div{% if field.name == 'username' or field.name == 'email' %} class="auth-card__field-wide"{% endif %}>
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {{ field.errors }}
                     </div>
-                </div>
+                {% endfor %}
             </div>
-        </div>
+
+            <button class="auth-card__submit" type="submit">Create account</button>
+        </form>
+
+        <div class="auth-card__divider" aria-hidden="true">or</div>
+        <a href="{% url 'google_login' %}" class="auth-card__google">Continue with Google</a>
+        <p class="auth-card__register">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
     </div>
 </section>
-
-{% endblock content %}
+{% endblock %}

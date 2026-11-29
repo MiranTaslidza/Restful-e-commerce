@@ -1,3 +1,210 @@
 .btn {
     padding: .55rem 1.5rem .45rem;
 }
+
+.store-nav {
+    --store-ink: #14283b;
+    --store-muted: #455a6d;
+    --store-accent: #08766b;
+    --store-tint: #e9f6f3;
+    --store-border: #dde6eb;
+    padding-block: .8rem;
+    background: #fff;
+    border-bottom: 1px solid var(--store-border);
+}
+
+.store-nav .store-nav__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    margin: 0;
+    color: var(--store-ink);
+    font-size: 1.1rem;
+    font-weight: 750;
+    letter-spacing: -.035em;
+}
+
+.store-nav__brand-accent {
+    color: var(--store-accent);
+}
+
+.store-nav__mark {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-right: .3rem;
+    place-items: center;
+    border-radius: .8rem;
+    background: var(--store-accent);
+    color: #fff;
+}
+
+.store-nav__bag {
+    position: relative;
+    width: 1rem;
+    height: .85rem;
+    margin-top: .2rem;
+    border: 1.5px solid currentColor;
+    border-radius: .2rem;
+}
+
+.store-nav__bag::before {
+    position: absolute;
+    top: -.37rem;
+    left: 50%;
+    width: .45rem;
+    height: .4rem;
+    transform: translateX(-50%);
+    border: 1.5px solid currentColor;
+    border-bottom: 0;
+    border-radius: .35rem .35rem 0 0;
+    content: "";
+}
+
+.store-nav__actions {
+    gap: .4rem;
+}
+
+.store-nav .navbar-nav .nav-link,
+.store-nav__account-button {
+    padding: .6rem .9rem;
+    border-radius: .6rem;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.store-nav__link {
+    color: var(--store-muted);
+}
+
+.store-nav__link:hover,
+.store-nav__link.active,
+.store-nav__account-button:hover,
+.store-nav__account-button[aria-expanded="true"] {
+    background: var(--store-tint);
+    color: var(--store-accent);
+}
+
+.store-nav__register {
+    background: var(--store-accent);
+    color: #fff;
+    text-align: center;
+}
+
+.store-nav__register:hover,
+.store-nav__register:focus {
+    background: #065e55;
+    color: #fff;
+}
+
+.store-nav__account-button {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    max-width: 100%;
+    padding: .25rem .65rem .25rem .25rem;
+    border: 1px solid var(--store-border);
+    background: #fff;
+    color: var(--store-ink);
+}
+
+.store-nav__avatar {
+    display: grid;
+    flex: 0 0 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: .45rem;
+    background: var(--store-tint);
+    color: var(--store-accent);
+}
+
+.store-nav__username {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.store-nav__dropdown {
+    min-width: 13.5rem;
+    margin-top: .45rem;
+    padding: .35rem;
+    border-color: var(--store-border);
+    border-radius: .75rem;
+    box-shadow: 0 .75rem 2rem rgba(20, 40, 59, .12);
+}
+
+.store-nav__dropdown .dropdown-item {
+    padding: .55rem .7rem;
+    border-radius: .4rem;
+    color: var(--store-ink);
+    font-size: .9rem;
+}
+
+.store-nav__dropdown .dropdown-item:hover,
+.store-nav__dropdown .dropdown-item:focus,
+.store-nav__dropdown .dropdown-item:active {
+    background: var(--store-tint);
+}
+
+.store-nav__dropdown .store-nav__danger {
+    color: #a72b36;
+}
+
+.store-nav .store-nav__toggle {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--store-border);
+    border-radius: .6rem;
+    color: var(--store-ink);
+}
+
+.store-nav__menu-icon {
+    width: 1.1rem;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 -5px currentColor, 0 5px currentColor;
+}
+
+.store-nav a:focus-visible,
+.store-nav button:focus-visible {
+    outline: 2px solid var(--store-accent);
+    outline-offset: 2px;
+}
+
+@media (min-width: 992px) {
+    .store-nav .store-nav__toggle {
+        display: none;
+    }
+
+    .store-nav__content {
+        margin-left: 2rem;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .store-nav__content {
+        margin-top: .75rem;
+        padding-top: .75rem;
+        border-top: 1px solid var(--store-border);
+    }
+
+    .store-nav__actions {
+        margin-top: .45rem;
+    }
+
+    .store-nav__account-button {
+        width: 100%;
+    }
+
+    .store-nav__account-button::after {
+        margin-left: auto;
+    }
+
+    .store-nav__dropdown {
+        box-shadow: none;
+    }
+}

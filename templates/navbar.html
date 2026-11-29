@@ -1,112 +1,66 @@
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <!-- Container wrapper -->
-    <div class="container-fluid">
-        <!-- Navbar brand -->
-        <a class="navbar-brand" href="#">Navbar</a>
+<nav class="navbar navbar-expand-lg store-nav" aria-label="Main navigation">
+    <div class="container">
+        <a class="navbar-brand store-nav__brand" href="{% url 'home' %}">
+            <span class="store-nav__mark" aria-hidden="true"><span class="store-nav__bag"></span></span>
+            Restful<span class="store-nav__brand-accent">E-commerce</span>
+        </a>
 
-        <!-- Toggle button -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
+        <button class="navbar-toggler store-nav__toggle" type="button" data-bs-toggle="collapse"
+                data-bs-target="#storeNavigation" aria-controls="storeNavigation" aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="store-nav__menu-icon" aria-hidden="true"></span>
         </button>
 
-        <!-- Collapsible wrapper -->
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <!-- Left links -->
-            <ul class="navbar-nav me-auto d-flex flex-row mt-5 mt-lg-0">
-                <li class="nav-item text-center mx-2 mx-lg-1">
-                    <a class="nav-link active" aria-current="page" href="{% url 'home' %}">
-                        Home
-                    </a>
+        <div class="collapse navbar-collapse store-nav__content" id="storeNavigation">
+            {% with current_page=request.resolver_match.url_name %}
+            <ul class="navbar-nav store-nav__links me-lg-auto">
+                <li class="nav-item">
+                    <a class="nav-link store-nav__link{% if current_page == 'home' %} active{% endif %}"
+                       {% if current_page == 'home' %}aria-current="page"{% endif %} href="{% url 'home' %}">Home</a>
                 </li>
-                <li class="nav-item text-center mx-2 mx-lg-1">
-                    <a class="nav-link" href="#!">
-                        Link
-                    </a>
-                </li>
-                
             </ul>
-            <!-- Left links -->
 
-            <!-- Right links -->
-            <ul class="navbar-nav ms-auto d-flex flex-row mt-3 mt-lg-0">
+            <ul class="navbar-nav store-nav__actions">
                 {% if user.is_authenticated %}
-                <!-- prikaz prijavljenog korisnika -->
-                <div class="ms-3 me-3 text-white">
-                    {% if user.profile %}
-                    <a href="{% url 'profile_detail' user.profile.pk %}" class="nav-link">{{ user.username }}</a>
-                    {% else %}
-                    <a href="{% url 'profile' %}" class="nav-link">{{ user.username }}</a>
-                    {% endif %}
-                </div>
-
-
-                <li class="nav-item dropdown text-center mx-2 mx-lg-1">
-                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
-                        data-bs-toggle="dropdown" aria-expanded="false">
-                        ⚙️
-                    </a>
-                    <!-- Dropdown menu -->
-                    <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDropdown">
-                        {% if user.profile %}
-                        <li><a class="dropdown-item" href="{% url 'profile_update' user.profile.pk %}">Update Profile</a></li>
-                        {% else %}
-                        <li><a class="dropdown-item" href="{% url 'profile' %}">Create Profile</a></li>
-                        {% endif %}
-                        <li><a class="dropdown-item" href="{% url 'password_change' %}">Change password</a></li>
-                        <li><a class="dropdown-item" href="{% url 'email_change' %}">Change E-mail</a></li>
-                        <li>
-                            <hr class="dropdown-divider" />
-                        </li>
-                        <li>
-                            <a class="dropdown-item text-danger" href="{% url 'account_deactivation' %}">Deactivate account</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item text-danger" href="{% url 'account_delete' %}">Delete account</a>
-                        </li>
-                    </ul>
-                </li>
-
-
-                <!-- logout -->
-                <li class="nav-item text-center mx-2 mx-lg-1">
-                    <form method="post" action="{% url 'logout' %}">
-                        {% csrf_token %}
-                        <button class="nav-link bg-transparent border-0" type="submit">Logout</button>
-                    </form>
-
-                </li>
+                    <li class="nav-item dropdown store-nav__account">
+                        <button class="store-nav__account-button dropdown-toggle" type="button" id="storeAccountMenu"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="store-nav__avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+                            <span class="store-nav__username">{{ user.username }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end store-nav__dropdown" aria-labelledby="storeAccountMenu">
+                            {% if user.profile %}
+                                <li><a class="dropdown-item" href="{% url 'profile_detail' user.profile.pk %}">View profile</a></li>
+                                <li><a class="dropdown-item" href="{% url 'profile_update' user.profile.pk %}">Update profile</a></li>
+                            {% else %}
+                                <li><a class="dropdown-item" href="{% url 'profile' %}">Create profile</a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'password_change' %}">Change password</a></li>
+                            <li><a class="dropdown-item" href="{% url 'email_change' %}">Change email</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item store-nav__danger" href="{% url 'account_deactivation' %}">Deactivate account</a></li>
+                            <li><a class="dropdown-item store-nav__danger" href="{% url 'account_delete' %}">Delete account</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'logout' %}">
+                                    {% csrf_token %}
+                                    <button class="dropdown-item" type="submit">Log out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
                 {% else %}
-                <!-- login -->
-                <li class="nav-item text-center mx-2 mx-lg-1">
-                    <a class="nav-link" href="{% url 'login'%}">
-                        Login
-                    </a>
-                </li>
-                <!-- register -->
-                <li class="nav-item text-center mx-2 mx-lg-1">
-                    <a class="nav-link" href="{% url 'user-register' %}">
-                        Register
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link store-nav__link{% if current_page == 'login' %} active{% endif %}"
+                           {% if current_page == 'login' %}aria-current="page"{% endif %} href="{% url 'login' %}">Log in</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link store-nav__register" {% if current_page == 'user-register' %}aria-current="page"{% endif %}
+                           href="{% url 'user-register' %}">Create account</a>
+                    </li>
                 {% endif %}
-
-                
             </ul>
-
-            <!-- Right links -->
-
-            <!-- Search form -->
-            <form class="d-flex input-group w-auto ms-lg-3 my-3 my-lg-0">
-                <input type="search" class="form-control" placeholder="Search" aria-label="Search" />
-                <button class="btn btn-primary" type="button">
-                    Search
-                </button>
-            </form>
+            {% endwith %}
         </div>
-        <!-- Collapsible wrapper -->
     </div>
-    <!-- Container wrapper -->
 </nav>
-<!-- Navbar -->

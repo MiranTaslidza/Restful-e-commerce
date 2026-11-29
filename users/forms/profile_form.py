@@ -7,11 +7,16 @@ from .address_form import AddressFormSet
 from django.contrib.auth import get_user_model
 from django.db import transaction
 
+class ProfilePhotoInput(forms.ClearableFileInput):
+    template_name = 'users/includes/profile_photo_input.html'
+
+
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = ['image', 'phone', 'bio', 'birth_date']
         widgets = {
+            'image': ProfilePhotoInput(attrs={'class': 'form-control', 'data-profile-photo-input': True}),
             'birth_date': forms.DateInput(
                 format='%Y-%m-%d',
                 attrs={'type': 'date', 'class': 'form-control', 'autocomplete': 'bday'},
