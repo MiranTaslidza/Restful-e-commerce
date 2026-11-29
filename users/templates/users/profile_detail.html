@@ -1,4 +1,4 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}{{ profile.user.username }} | Profile{% endblock title %}
 
@@ -14,13 +14,27 @@
     }
     .profile-info { background: #f5f7fa; border-radius: 1rem; }
     .profile-bio { line-height: 1.8; overflow-wrap: anywhere; }
+    .profile-role { background: #e9f6f3; color: #065e55; white-space: normal; }
 </style>
 {% endblock styles %}
 
 {% block content %}
 <section class="public-profile py-4 py-md-5" aria-labelledby="profile-name">
     <article class="card border-0 shadow-sm">
-        <div class="profile-cover" aria-hidden="true"></div>
+        <div class="profile-cover d-flex justify-content-end align-items-start p-4 px-md-5">
+            {% if request.user.pk == profile.user_id %}
+                {% with groups=profile.user.groups.all %}
+                    {% if groups %}
+                        <div class="d-flex flex-wrap align-items-center gap-2 justify-content-end">
+                            <span class="small text-muted">Account role</span>
+                            {% for group in groups %}
+                                <span class="badge rounded-pill profile-role">{{ group.name }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            {% endif %}
+        </div>
         <div class="px-4 px-md-5 pb-4 pb-md-5">
             {% if profile.image %}
                 <img src="{{ profile.image.url }}" alt="Profile photo of {{ profile.user.username }}"

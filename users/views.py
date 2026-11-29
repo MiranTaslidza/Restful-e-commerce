@@ -19,7 +19,8 @@ from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.core.exceptions import ValidationError
 from django.contrib.auth import login, logout, update_session_auth_hash, get_user_model
-from uuid import uuid4
+from itertools import count
+from django.utils.text import slugify
 from users.models.profile_model import Profile
 logger = logging.getLogger(__name__)
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -55,7 +56,7 @@ from .forms.login_form import LoginForm
 from .forms.account_deactivation_form import AccountDeactivationForm
 
 #models
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group
 from .models.email_change_model import EmailChange
 from .models.account_deletion_request_model import AccountDeletionRequest
 
@@ -92,6 +93,10 @@ class RegisterView(CreateView):
         
         # Prvo sačuvaj korisnika
         response = super().form_valid(form)
+        
+        # Automatsko dodjeljivanje Customer grupe
+        customer_group = Group.objects.get(name='Customer')
+        self.object.groups.add(customer_group)
 
         # Pošalji verifikacijski email
         send_verification_email(self.request, self.object)
@@ -445,25 +450,37 @@ class GoogleCallbackView(View):
             if not isinstance(last_name, str):
                 last_name = ''
 
-            try:
-                with transaction.atomic():
-                    user = User(
-                        username=f'g_{uuid4().hex}',
-                        email=email,
-                        first_name=first_name[:150],
-                        last_name=last_name[:150],
-                        is_active=True,
-                    )
+            base_username = slugify(f'{first_name} {last_name}', allow_unicode=True)
+            base_username = base_username or 'customer'
+            max_length = User._meta.get_field('username').max_length
 
-                    # Ne izmišljamo lozinku za Google korisnika.
-                    user.set_unusable_password()
-                    user.save()
+            for number in count():
+                suffix = str(number) if number else ''
+                username = f'{base_username[:max_length - len(suffix)]}{suffix}'
+                same_username = User.objects.filter(username__iexact=username)
+                if same_username.exists():
+                    continue
 
-            except IntegrityError:
-                # Drugi zahtjev je možda upravo kreirao isti račun.
-                user = User.objects.filter(email__iexact=email).first()
+                try:
+                    with transaction.atomic():
+                        user = User.objects.create_user(
+                            username=username,
+                            email=email,
+                            first_name=first_name[:150],
+                            last_name=last_name[:150],
+                            is_active=True,
+                        )
+                        # Automatsko dodjeljivanje Customer grupe
+                        customer_group = Group.objects.get(name='Customer')
+                        user.groups.add(customer_group)
+                except IntegrityError:
+                    # Drugi zahtjev je možda upravo kreirao isti račun ili zauzeo ime.
+                    user = User.objects.filter(email__iexact=email).first()
+                    if user is not None:
+                        break
+                    if same_username.exists():
+                        continue
 
-                if user is None:
                     logger.warning('Google user creation failed.')
 
                     messages.error(
@@ -471,6 +488,7 @@ class GoogleCallbackView(View):
                         'Account creation failed. Please try again.',
                     )
                     return redirect('login')
+                break
 
         # prvo provjeravamo deaktivaciju.
         # Provjera vrijedi bez obzira na vrijednost is_active.
