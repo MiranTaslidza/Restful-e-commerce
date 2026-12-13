@@ -1,4 +1,4 @@
-#models
+from user_management.services import is_user_blocked
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import UpdateView, DetailView, FormView
 from django.views.generic.edit import CreateView 
@@ -519,6 +519,15 @@ class GoogleCallbackView(View):
                 'via verification link.',
             )
             return redirect('verification_email_sent')
+        
+        # Provjera aktivne blokade korisnika.
+        if is_user_blocked(user):
+            messages.error(
+                request,
+                'Your account has been blocked. '
+                'Please contact customer support.'
+            )
+            return redirect('login')
 
         # Django upisuje korisnika u prijavljenu sesiju.
         login(

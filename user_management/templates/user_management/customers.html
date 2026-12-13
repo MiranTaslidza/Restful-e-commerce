@@ -1,0 +1,118 @@
+{% extends 'user_management/dashboard_base.html' %}
+
+{% block title %}Customers{% endblock %}
+
+{% block breadcrumb %}Customers{% endblock %}
+
+{% block content %}
+
+    <!-- Page heading -->
+    <div class="dashboard-heading">
+        <h1>Customers</h1>
+        <p>View and manage registered customers.</p>
+    </div>
+
+    <!-- Customers section -->
+    <section class="dashboard-section">
+
+        <div class="dashboard-section-header">
+            <h2>Registered customers</h2>
+            <p>Overview of registered customer accounts.</p>
+        </div>
+
+        <!-- Customer search -->
+        <div class="customer-search">
+            <form method="get"
+                action="{% url 'user_management:customers' %}"
+                class="customer-search-form">
+
+                <input type="search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search customers..."
+                    aria-label="Search customers"
+                    class="customer-search-input">
+
+                <button type="submit" class="customer-search-button">
+                    Search
+                </button>
+
+                <a href="{% url 'user_management:customers' %}"
+                class="customer-reset-button">
+                    Reset
+                </a>
+
+            </form>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>First name</th>
+                        <th>Last name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Date joined</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for customer in customers_list %}
+                        <tr>
+                            <td>{{ customer.id }}</td>
+                            <td>
+                                <strong>{{ customer.username }}</strong>
+                            </td>
+                            <td>{{ customer.first_name }}</td>
+                            <td>{{ customer.last_name }}</td>
+                            <td>{{ customer.email }}</td>
+                            <!-- Customer account status -->
+                            <td>
+                                {% if customer.account_blocked %}
+                                    <span class="user-status status-blocked">
+                                        Blocked
+                                    </span>
+
+                                {% elif customer.account_deactivated %}
+                                    <span class="user-status status-inactive">
+                                        Deactivated
+                                    </span>
+
+                                {% elif not customer.is_active %}
+                                    <span class="user-status status-inactive">
+                                        Inactive
+                                    </span>
+
+                                {% else %}
+                                    <span class="user-status status-active">
+                                        Active
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>{{ customer.date_joined|date:"d.m.Y." }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="dashboard-empty">
+                                No customers found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+        RESTFUL E-COMMERCE &bull; CUSTOMER MANAGEMENT
+    </footer>
+
+{% endblock %}

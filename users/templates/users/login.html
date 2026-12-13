@@ -5,7 +5,10 @@
 
 {% block styles %}
     <link rel="stylesheet" href="{% static 'users/css/auth.css' %}">
+    {% include "users/includes/password_visibility_assets.html" %}
 {% endblock %}
+
+{% block messages %}{% endblock messages %}
 
 {% block content %}
 <section class="auth-card" aria-labelledby="login-title">
@@ -22,6 +25,21 @@
 
         <form method="post" class="auth-card__form">
             {% csrf_token %}
+
+            {% if messages %}
+            {% for message in messages %}
+                {% if message.level == 40 %}
+                    <ul class="errorlist nonfield">
+                        <li>{{ message }}</li>
+                    </ul>
+                {% else %}
+                    <div class="alert alert-{{ message.tags }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
             {% if form.account_deactivated %}
                 <div class="alert alert-warning py-2 mb-0">
                     This account has been deactivated.

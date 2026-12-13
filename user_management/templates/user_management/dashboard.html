@@ -1,0 +1,148 @@
+{% extends 'user_management/dashboard_base.html' %}
+
+{% block title %}Management Dashboard{% endblock %}
+
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+
+    <!-- Dashboard heading -->
+    <div class="dashboard-heading">
+        <h1>Management Dashboard</h1>
+        <p>Welcome back, {{ request.user.username }}. Manage your E-commerce users.</p>
+    </div>
+
+    <!-- Statistics cards -->
+    <div class="dashboard-stats">
+
+        <!-- Customers -->
+        <div class="stat-card">
+            <div class="stat-label">Customers</div>
+            <div class="stat-value">
+                {{ total_customers }}
+            </div>
+            <div class="stat-description">Registered customers</div>
+        </div>
+
+        <!-- Employees -->
+        <div class="stat-card">
+            <div class="stat-label">Employees</div>
+            <div class="stat-value">
+                {{ total_employees }}
+            </div>
+            <div class="stat-description">Registered employees</div>
+        </div>
+
+        <!-- Active users -->
+        <div class="stat-card">
+            <div class="stat-label">Active users</div>
+            <div class="stat-value">
+                {{ active_users }}
+            </div>
+            <div class="stat-description">Active user accounts</div>
+        </div>
+
+        <!-- Blocked users -->
+        <div class="stat-card stat-card--blocked">
+            <div class="stat-label">Blocked users</div>
+            <div class="stat-value">
+                {{ blocked_users }}
+            </div>
+            <div class="stat-description">Restricted user accounts</div>
+        </div>
+
+    </div>
+
+    <!-- Recent users -->
+    <section class="dashboard-section">
+
+        <div class="dashboard-section-header">
+            <h2>Recent users</h2>
+            <p>Recently registered user accounts.</p>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Date joined</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for user in recent_users %}
+                    <tr>
+                        <!-- Username -->
+                        <td>
+                            <strong>{{ user.username }}</strong>
+                        </td>
+
+                        <!-- Email -->
+                        <td>{{ user.email }}</td>
+
+                        <!-- User roles -->
+                        <td>
+                            {% for group in user.groups.all %}
+                            <span class="user-role">
+                                {{ group.name }}
+                            </span>
+                            {% empty %}
+                            No role
+                            {% endfor %}
+                        </td>
+
+                        <!-- Account status -->
+                        <td>
+                            {% if user.account_blocked %}
+                            <span class="user-status status-blocked">
+                                Blocked
+                            </span>
+
+                            {% elif user.account_deactivated %}
+                            <span class="user-status status-inactive">
+                                Deactivated
+                            </span>
+
+                            {% elif not user.is_active %}
+                            <span class="user-status status-inactive">
+                                Inactive
+                            </span>
+
+                            {% else %}
+                            <span class="user-status status-active">
+                                Active
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Registration date -->
+                        <td>{{ user.date_joined|date:"d.m.Y." }}</td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="dashboard-empty">
+                            No users found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- Dashboard footer -->
+    <footer class="dashboard-footer">
+        RESTFUL E-COMMERCE &bull; USER MANAGEMENT
+    </footer>
+
+{% endblock %}

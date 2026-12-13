@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Management Dashboard{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="{% static 'user_management/css/dashboard.css' %}">
+
+    {% block styles %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="management-layout">
+
+        <!-- Sidebar -->
+        <aside class="management-sidebar">
+
+            <!-- Branding -->
+            <div class="management-brand">
+                <h2>Restful</h2>
+                <span>Management System</span>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="management-navigation">
+
+                <p class="navigation-label">Workspace</p>
+
+                {% if perms.user_management.view_dashboard %}
+                <a href="{% url 'user_management:dashboard' %}"
+                    class="navigation-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    Dashboard
+                </a>
+                {% endif %}
+
+                {% if perms.user_management.view_customers %}
+                    <a href="{% url 'user_management:customers' %}"
+                    class="navigation-link {% if request.resolver_match.url_name == 'customers' %}active{% endif %}">
+                        Customers
+                    </a>
+                {% endif %}
+
+                {% if perms.user_management.view_employees %}
+                <span class="navigation-link">
+                    Employees
+                </span>
+                {% endif %}
+
+                {% if perms.user_management.block_user or perms.user_management.unblock_user %}
+                <span class="navigation-link">
+                    Blocked users
+                </span>
+
+                <span class="navigation-link">
+                    Block history
+                </span>
+                {% endif %}
+
+            </nav>
+
+            <!-- Sidebar footer -->
+            <div class="management-sidebar-footer">
+                <a href="/" class="navigation-link">
+                    Back to E-commerce
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Main workspace -->
+        <main class="management-main">
+
+            <!-- Topbar -->
+            <header class="management-topbar">
+
+                <div class="management-breadcrumb">
+                    Management /
+                    {% block breadcrumb %}Dashboard{% endblock %}
+                </div>
+
+                <div class="management-account">
+
+                    <div class="management-avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div class="management-account-info">
+                        <strong>{{ request.user.username }}</strong>
+
+                        {% if request.user.is_superuser %}
+                        <span>Superuser</span>
+                        {% else %}
+                        <span>Management account</span>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- Main content -->
+            <div class="management-content">
+
+                <!-- Django messages -->
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{% if message.level == 40 %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show"
+                    role="alert">
+
+                    {{ message }}
+
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
+                    </button>
+
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                {% block content %}{% endblock %}
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+
+</html>

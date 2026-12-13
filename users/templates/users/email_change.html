@@ -1,4 +1,4 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Change email address{% endblock title %}
 
@@ -14,6 +14,7 @@
     .email-change-form .errorlist { list-style: none; padding: 0; margin: 0; }
     .email-change-card .btn { border-radius: .65rem; }
 </style>
+{% include "users/includes/password_visibility_assets.html" %}
 {% endblock styles %}
 
 {% block content %}

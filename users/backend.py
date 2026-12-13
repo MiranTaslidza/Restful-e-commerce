@@ -2,6 +2,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 from django.db.models import Q
 from .models.profile_model import Profile
+from user_management.services import is_user_blocked
+from django.core.exceptions import ValidationError
 
 class UsernameOrEmailBackend(ModelBackend):
     def authenticate(self, request, username=None, password=None, **kwargs):
@@ -21,6 +23,15 @@ class UsernameOrEmailBackend(ModelBackend):
             return None
 
         if user.check_password(password) and self.user_can_authenticate(user):
+
+            # Provjera aktivne blokade korisnika.
+            if is_user_blocked(user):
+                raise ValidationError(
+                    'Your account has been blocked. '
+                    'Please contact customer support.',
+                    code='account_blocked',
+                )
+
             return user
 
         return None
