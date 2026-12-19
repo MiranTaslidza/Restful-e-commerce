@@ -3,6 +3,15 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+import logging
+
+from .email_service import (
+    send_account_blocked_email,
+    send_account_unblocked_email,
+)
+
+logger = logging.getLogger(__name__)
+
 from .models import UserBlock
 
 
@@ -60,12 +69,17 @@ def block_user(user, blocked_by, reason):
             'A blocking reason is required.'
         )
 
-    # Kreiranje zapisa o blokiranju.
-    return UserBlock.objects.create(
+    user_block = UserBlock.objects.create(
         user=user,
         blocked_by=blocked_by,
         reason=reason,
     )
+
+    transaction.on_commit(
+        lambda: send_block_notification(user_block)
+    )
+
+    return user_block
     
     
 # deblokada korisnika
@@ -121,6 +135,10 @@ def unblock_user(user, unblocked_by, reason=''):
             'unblock_reason',
         ]
     )
+    
+    transaction.on_commit(
+    lambda: send_unblock_notification(user_block)
+    )
 
     return user_block
 
@@ -134,3 +152,17 @@ def is_user_blocked(user):
         user_id=user.pk,
         unblocked_at__isnull=True,
     ).exists()
+    
+    
+def send_block_notification(user_block):
+    try:
+        send_account_blocked_email(user_block)
+    except Exception:
+        logger.exception('Failed to send account blocked email.')
+
+
+def send_unblock_notification(user_block):
+    try:
+        send_account_unblocked_email(user_block)
+    except Exception:
+        logger.exception('Failed to send account unblocked email.')

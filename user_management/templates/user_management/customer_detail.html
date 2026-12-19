@@ -1,0 +1,262 @@
+{% extends 'user_management/dashboard_base.html' %}
+
+{% block title %}Customer Details{% endblock %}
+
+{% block breadcrumb %}Customers / Customer Details{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-heading d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <h1>Customer Details</h1>
+    <a class="customer-reset-button" href="{% url 'user_management:customers' %}">
+        <span aria-hidden="true">&larr;</span>
+        Back to customers
+    </a>
+</div>
+
+<!-- Customer profile -->
+<section class="dashboard-section customer-detail-section">
+
+    <div class="customer-profile">
+
+        {% if customer.profile.image %}
+        <img src="{{ customer.profile.image.url }}" alt="{{ customer.username }}" class="customer-profile-image">
+        {% else %}
+        <div class="customer-profile-placeholder">
+            {{ customer.username|first|upper }}
+        </div>
+        {% endif %}
+
+        <div>
+            <h2>{{ customer.get_full_name|default:customer.username }}</h2>
+            <p>{{ customer.username }}</p>
+
+            {% if account_blocked %}
+            <span class="user-status status-blocked">Blocked</span>
+            {% elif customer.profile.deactivated_at %}
+            <span class="user-status status-inactive">Deactivated</span>
+            {% elif not customer.is_active %}
+            <span class="user-status status-inactive">Inactive</span>
+            {% else %}
+            <span class="user-status status-active">Active</span>
+            {% endif %}
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Personal information -->
+<section class="dashboard-section customer-detail-section">
+
+    <div class="dashboard-section-header">
+        <h2>Personal Information</h2>
+    </div>
+
+    <div class="customer-details-grid">
+
+        <div>
+            <label>Customer ID</label>
+            <p>{{ customer.pk }}</p>
+        </div>
+
+        <div>
+            <label>Username</label>
+            <p>{{ customer.username }}</p>
+        </div>
+
+        <div>
+            <label>First name</label>
+            <p>{{ customer.first_name|default:"—" }}</p>
+        </div>
+
+        <div>
+            <label>Last name</label>
+            <p>{{ customer.last_name|default:"—" }}</p>
+        </div>
+
+        <div>
+            <label>Email</label>
+            <p>{{ customer.email|default:"—" }}</p>
+        </div>
+
+        <div>
+            <label>Phone</label>
+            <p>{{ customer.profile.phone|default:"—" }}</p>
+        </div>
+
+        <div>
+            <label>Date of birth</label>
+            <p>{{ customer.profile.birth_date|date:"d.m.Y"|default:"—" }}</p>
+        </div>
+
+        <div>
+            <label>Biography</label>
+            <p>{{ customer.profile.bio|default:"—" }}</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Customer addresses -->
+<section class="dashboard-section customer-detail-section">
+
+    <div class="dashboard-section-header">
+        <h2>Addresses</h2>
+    </div>
+
+    <div class="customer-addresses">
+
+        {% for address in customer.addresses.all %}
+
+        <div class="customer-address">
+
+            <h3>{{ address.label|default:"Address" }}</h3>
+
+            {% if address.is_default %}
+            <span class="user-status status-active">Default</span>
+            {% endif %}
+
+            <p>{{ address.street }} {{ address.house_number }}</p>
+
+            {% if address.address_line_2 %}
+            <p>{{ address.address_line_2 }}</p>
+            {% endif %}
+
+            <p>{{ address.postal_code }} {{ address.city }}</p>
+            <p>{{ address.country }}</p>
+
+        </div>
+
+        {% empty %}
+
+        <p class="dashboard-empty">No addresses available.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<!-- Account information -->
+<section class="dashboard-section customer-detail-section">
+
+    <div class="dashboard-section-header">
+        <h2>Account Information</h2>
+    </div>
+
+    <div class="customer-details-grid">
+
+        <div>
+            <label>Account type</label>
+            <p>Customer</p>
+        </div>
+
+        <div>
+            <label>Date joined</label>
+            <p>{{ customer.date_joined|date:"d.m.Y H:i" }}</p>
+        </div>
+
+        <div>
+            <label>Last login</label>
+            <p>{{ customer.last_login|date:"d.m.Y H:i"|default:"—" }}</p>
+        </div>
+
+        <div>
+            <label>Deactivated at</label>
+            <p>{{ customer.profile.deactivated_at|date:"d.m.Y H:i"|default:"—" }}</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Account management -->
+<section class="dashboard-section customer-detail-section">
+
+    <div class="dashboard-section-header">
+        <h2>Account Management</h2>
+    </div>
+
+    <div class="customer-account-management">
+
+        {% if account_blocked %}
+
+        <!-- Active block information -->
+        <div class="customer-block-information">
+
+            <span class="user-status status-blocked">
+                Blocked
+            </span>
+
+            <p>
+                <strong>Blocked by:</strong>
+                {{ active_block.blocked_by.username|default:"—" }}
+            </p>
+
+            <p>
+                <strong>Blocked at:</strong>
+                {{ active_block.blocked_at|date:"d.m.Y H:i" }}
+            </p>
+
+            <p>
+                <strong>Blocking reason:</strong>
+                {{ active_block.reason }}
+            </p>
+
+        </div>
+
+        <!-- Unblock customer -->
+        {% if perms.user_management.unblock_user %}
+
+        <form method="post" action="{% url 'user_management:unblock_customer' customer.pk %}"
+            class="customer-management-form">
+
+            {% csrf_token %}
+
+            <label for="{{ unblock_form.reason.id_for_label }}">
+                Unblocking reason (optional)
+            </label>
+
+            {{ unblock_form.reason }}
+
+            <button type="submit" class="customer-unblock-button">
+                Unblock customer
+            </button>
+
+        </form>
+
+        {% endif %}
+
+        {% else %}
+
+        <!-- Block customer -->
+        {% if perms.user_management.block_user %}
+
+        <form method="post" action="{% url 'user_management:block_customer' customer.pk %}"
+            class="customer-management-form">
+
+            {% csrf_token %}
+
+            <label for="{{ block_form.reason.id_for_label }}">
+                Blocking reason
+            </label>
+
+            {{ block_form.reason }}
+
+            <button type="submit" class="customer-block-button">
+                Block customer
+            </button>
+
+        </form>
+
+        {% endif %}
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

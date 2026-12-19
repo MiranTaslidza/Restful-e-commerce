@@ -241,45 +241,7 @@ def send_account_deactivation_completed_notification(user, deactivated_at):
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[user.email],
         fail_silently=False,
-    )
-
-def send_account_reactivation_email(user, token):
-    # Link povezuje korisnika s njegovim potpisanim tokenom.
-    reactivation_path = reverse(
-        'account_reactivation_confirm',
-        kwargs={
-            'user_id': user.pk,
-            'token': token,
-        },
-    )
-
-    reactivation_url = settings.APP_BASE_URL.rstrip('/') + reactivation_path
-
-    # Rok u poruci preuzimamo iz istog pravila koje provjerava token.
-    expires_in_minutes = REACTIVATION_TOKEN_MAX_AGE // 60
-
-    message = (
-        f'Hello {user.username},\n\n'
-        'We received a request to reactivate your account.\n\n'
-        'To reactivate your account, click the link below:\n\n'
-        f'{reactivation_url}\n\n'
-        f'This link expires {expires_in_minutes} minutes '
-        'after it was created.\n\n'
-        'After reactivation, you can sign in using your usual sign-in method.\n\n'
-        'If you did not request this, ignore this email. '
-        'Your account will remain deactivated.\n\n'
-        'Do not share this link with anyone.\n\n'
-        'Security Team'
-    )
-
-    return send_mail(
-        subject='Reactivate your account',
-        message=message,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
-        fail_silently=False,
-    )
-    
+    )  
 
 # Šalje link za ponovno aktiviranje deaktiviranog računa.
 def send_account_reactivation_email(user, token):

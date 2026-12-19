@@ -1,10 +1,11 @@
 {% extends 'user_management/dashboard_base.html' %}
-
 {% block title %}Customers{% endblock %}
 
 {% block breadcrumb %}Customers{% endblock %}
 
 {% block content %}
+
+
 
     <!-- Page heading -->
     <div class="dashboard-heading">
@@ -32,6 +33,38 @@
                     placeholder="Search customers..."
                     aria-label="Search customers"
                     class="customer-search-input">
+
+                <!-- Customer status filter -->
+                <select name="status"
+                        class="customer-status-filter"
+                        aria-label="Filter customers by status">
+
+                    <option value="all"
+                        {% if status_filter == 'all' %}selected{% endif %}>
+                        All statuses
+                    </option>
+
+                    <option value="active"
+                        {% if status_filter == 'active' %}selected{% endif %}>
+                        Active
+                    </option>
+
+                    <option value="blocked"
+                        {% if status_filter == 'blocked' %}selected{% endif %}>
+                        Blocked
+                    </option>
+
+                    <option value="deactivated"
+                        {% if status_filter == 'deactivated' %}selected{% endif %}>
+                        Deactivated
+                    </option>
+
+                    <option value="inactive"
+                        {% if status_filter == 'inactive' %}selected{% endif %}>
+                        Inactive
+                    </option>
+
+                </select>
 
                 <button type="submit" class="customer-search-button">
                     Search
@@ -61,12 +94,17 @@
                     </tr>
                 </thead>
 
-                <tbody>
-                    {% for customer in customers_list %}
+                
+
+                <tbody id="scroll" data-next-page="{% if page_obj.has_next %}{{ page_obj.next_page_number }}{% endif %}">
+                    {% for customer in page_obj %}
                         <tr>
                             <td>{{ customer.id }}</td>
                             <td>
-                                <strong>{{ customer.username }}</strong>
+                            <a href="{% url 'user_management:customer_detail' customer.pk %}"
+                                class="customer-link">
+                                    <strong>{{ customer.username }}</strong>
+                            </a>
                             </td>
                             <td>{{ customer.first_name }}</td>
                             <td>{{ customer.last_name }}</td>

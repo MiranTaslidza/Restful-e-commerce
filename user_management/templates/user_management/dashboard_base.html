@@ -44,7 +44,8 @@
 
                 {% if perms.user_management.view_customers %}
                     <a href="{% url 'user_management:customers' %}"
-                    class="navigation-link {% if request.resolver_match.url_name == 'customers' %}active{% endif %}">
+                    class="navigation-link{% if request.resolver_match.url_name == 'customers' or request.resolver_match.url_name == 'customer_detail' %} active{% endif %}"
+                    {% if request.resolver_match.url_name == 'customers' %}aria-current="page"{% elif request.resolver_match.url_name == 'customer_detail' %}aria-current="location"{% endif %}>
                         Customers
                     </a>
                 {% endif %}
@@ -135,6 +136,7 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/infinite_scroll.js' %}" defer></script>
 
     {% block scripts %}{% endblock %}
 

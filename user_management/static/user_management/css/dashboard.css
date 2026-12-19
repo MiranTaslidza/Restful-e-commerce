@@ -527,3 +527,303 @@ a.navigation-link:hover {
     background-color: #edf3f4;
     color: #08776c;
 }
+
+
+/* ========================================
+   CUSTOMER STATUS FILTER
+======================================== */
+
+.customer-status-filter {
+    min-width: 170px;
+    max-width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #d5dfe3;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #45616a;
+    background-color: #ffffff;
+    cursor: pointer;
+}
+
+.customer-status-filter:focus {
+    outline: 2px solid #08776c;
+    outline-offset: 2px;
+}
+
+
+/* =========================================
+   CUSTOMER DETAILS
+========================================= */
+
+/* Customer profile */
+
+.customer-detail-section + .customer-detail-section {
+    margin-top: 1.5rem;
+}
+
+.customer-profile {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 30px;
+}
+
+.customer-profile-image,
+.customer-profile-placeholder {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.customer-profile-image {
+    object-fit: cover;
+    border: 3px solid #e2e8f0;
+}
+
+.customer-profile-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e2f2ee;
+    color: #08776c;
+    font-size: 36px;
+    font-weight: 600;
+}
+
+.customer-profile h2 {
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0 0 5px;
+}
+
+.customer-profile p {
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+
+/* Customer information */
+
+.customer-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 25px;
+}
+
+.customer-details-grid label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+.customer-details-grid p {
+    font-size: 15px;
+    color: #1e293b;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* Customer addresses */
+
+.customer-addresses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 20px;
+    padding: 25px;
+}
+
+.customer-address {
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    overflow-wrap: anywhere;
+}
+
+.customer-address h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.customer-address .user-status {
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+.customer-address p {
+    font-size: 14px;
+    color: #475569;
+    margin-bottom: 5px;
+}
+
+
+/* Responsive design */
+
+@media (max-width: 768px) {
+
+    .customer-profile {
+        padding: 20px;
+        gap: 15px;
+    }
+
+    .customer-profile-image,
+    .customer-profile-placeholder {
+        width: 75px;
+        height: 75px;
+    }
+
+    .customer-profile h2 {
+        font-size: 20px;
+    }
+
+    .customer-details-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .customer-addresses {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+}
+
+.customer-link {
+    color: #08776c;
+    text-decoration: none;
+}
+
+.customer-link:hover {
+    color: #065f56;
+    text-decoration: underline;
+}
+
+
+
+
+/* =========================================
+   CUSTOMER ACCOUNT MANAGEMENT
+========================================= */
+
+.customer-account-management {
+    padding: 25px;
+}
+
+
+/* Active block information */
+
+.customer-block-information {
+    padding: 20px;
+    margin-bottom: 25px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+}
+
+.customer-block-information .user-status {
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.customer-block-information p {
+    color: #475569;
+    font-size: 14px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.customer-block-information p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* Block and unblock forms */
+
+.customer-management-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.customer-management-form label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.customer-management-form textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #1e293b;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.customer-management-form textarea:focus {
+    border-color: #08776c;
+    box-shadow: 0 0 0 3px rgba(8, 119, 108, 0.12);
+}
+
+
+/* Management buttons */
+
+.customer-block-button,
+.customer-unblock-button {
+    align-self: flex-end;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+
+/* Block button */
+
+.customer-block-button {
+    background-color: #dc2626;
+}
+
+.customer-block-button:hover {
+    background-color: #b91c1c;
+}
+
+
+/* Unblock button */
+
+.customer-unblock-button {
+    background-color: #08776c;
+}
+
+.customer-unblock-button:hover {
+    background-color: #065f56;
+}
+
+
+/* Responsive design */
+
+@media (max-width: 768px) {
+
+    .customer-account-management {
+        padding: 20px;
+    }
+
+    .customer-block-button,
+    .customer-unblock-button {
+        width: 100%;
+    }
+}

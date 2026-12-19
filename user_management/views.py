@@ -1,9 +1,17 @@
 from django.contrib.auth.decorators import login_required, permission_required
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth import get_user_model
 from django.db.models import Exists, OuterRef, Q
+from django.core.paginator import Paginator
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.views.decorators.http import require_POST
 
+# forms
+from .forms import BlockUserForm, UnblockUserForm
 
+# services
+from .services import block_user, unblock_user
 
 # models
 from users.models.profile_model import Profile
@@ -122,6 +130,15 @@ def customers(request):
     
     # Dohvaćanje pojma za pretragu iz URL-a.
     search_query = request.GET.get('q', '').strip()
+    
+    
+    # Dohvaćanje odabranog statusa korisničkog računa.
+    status_filter = request.GET.get('status', 'all')
+
+    # Provjera dozvoljenih vrijednosti filtera.
+    if status_filter not in ('all', 'active', 'blocked', 'deactivated', 'inactive'):
+        status_filter = 'all'
+    
 
     customers_list = User.objects.filter(
         groups__name='Customer',
@@ -139,7 +156,7 @@ def customers(request):
             deactivated_at__isnull=False,
         )
     ),
-).distinct().order_by('-date_joined')
+).distinct().order_by('-date_joined', '-pk')
     
     # Pretraga kupaca prema unesenom pojmu.
     if search_query:
@@ -149,10 +166,41 @@ def customers(request):
             Q(last_name__icontains=search_query) |
             Q(email__icontains=search_query)
         )
+        
+    # Filtriranje kupaca prema statusu korisničkog računa.
+    if status_filter == 'active':
+        customers_list = customers_list.filter(
+            is_active=True,
+            account_blocked=False,
+            account_deactivated=False,
+        )
+
+    elif status_filter == 'blocked':
+        customers_list = customers_list.filter(
+            account_blocked=True,
+        )
+
+    elif status_filter == 'deactivated':
+        customers_list = customers_list.filter(
+            account_deactivated=True,
+            account_blocked=False,
+        )
+
+    elif status_filter == 'inactive':
+        customers_list = customers_list.filter(
+            is_active=False,
+            account_blocked=False,
+            account_deactivated=False,
+        )
+
+    # Paginacija - učitavanje 25 kupaca po zahtjevu.
+    paginator = Paginator(customers_list, 25)
+    page_obj = paginator.get_page(request.GET.get('page', 1))
 
     context = {
-        'customers_list': customers_list,
+        'page_obj': page_obj,
         'search_query': search_query,
+        'status_filter': status_filter,
     }
 
     return render(
@@ -160,3 +208,116 @@ def customers(request):
         'user_management/customers.html',
         context,
     )
+
+
+# cusatomer detail
+@login_required
+@permission_required(
+    'user_management.view_customers',
+    raise_exception=True,
+)
+def customer_detail(request, pk):
+
+    User = get_user_model()
+
+    # Dohvaćanje odabranog kupca.
+    customer = get_object_or_404(
+        User.objects.select_related('profile').prefetch_related('addresses'),
+        pk=pk,
+        groups__name='Customer',
+        is_superuser=False,
+    )
+
+    # Dohvaćanje aktivne blokade kupca.
+    active_block = UserBlock.objects.select_related('blocked_by').filter(
+        user=customer,
+        unblocked_at__isnull=True,
+    ).first()
+
+    context = {
+        'customer': customer,
+        'account_blocked': active_block is not None,
+        'active_block': active_block,
+        'block_form': BlockUserForm(),
+        'unblock_form': UnblockUserForm(),
+    }
+
+    return render(
+        request,
+        'user_management/customer_detail.html',
+        context,
+    )
+
+
+# funkcija za blokiranje
+@login_required
+@permission_required('user_management.block_user', raise_exception=True)
+@require_POST
+def block_customer(request, pk):
+
+    User = get_user_model()
+
+    customer = get_object_or_404(
+        User,
+        pk=pk,
+        groups__name='Customer',
+        is_superuser=False,
+    )
+
+    form = BlockUserForm(request.POST)
+
+    if form.is_valid():
+        try:
+            block_user(
+                user=customer,
+                blocked_by=request.user,
+                reason=form.cleaned_data['reason'],
+            )
+
+            messages.success(request, 'Customer successfully blocked.')
+
+        except ValidationError as error:
+            messages.error(request, ' '.join(error.messages))
+
+    else:
+        messages.error(request, 'A blocking reason is required.')
+
+    return redirect('user_management:customer_detail', pk=customer.pk)
+
+
+
+# funkcija za deblokiranje
+@login_required
+@permission_required('user_management.unblock_user', raise_exception=True)
+@require_POST
+def unblock_customer(request, pk):
+
+    User = get_user_model()
+
+    customer = get_object_or_404(
+        User,
+        pk=pk,
+        groups__name='Customer',
+        is_superuser=False,
+    )
+
+    form = UnblockUserForm(request.POST)
+
+    if form.is_valid():
+        try:
+            unblock_user(
+                user=customer,
+                unblocked_by=request.user,
+                reason=form.cleaned_data['reason'],
+            )
+
+            messages.success(request, 'Customer successfully unblocked.')
+
+        except ValidationError as error:
+            messages.error(request, ' '.join(error.messages))
+
+    else:
+        messages.error(request, 'Invalid unblocking form.')
+
+    return redirect('user_management:customer_detail', pk=customer.pk)
+
